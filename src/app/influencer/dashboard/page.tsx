@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -23,11 +24,12 @@ import {
   MessageCircle
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 
 // --- UTILS & MOCK DATA ---
 
-const formatCurrency = (val) => new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(val);
-const formatNumber = (val) => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(val);
+const formatCurrency = (val: number) => new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(val);
+const formatNumber = (val: number) => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(val);
 
 
 const NAV_ITEMS = [
@@ -41,10 +43,10 @@ const NAV_ITEMS = [
 ];
 
 const PERFORMANCE_METRICS = [
-  { id: 1, label: 'Total Earnings', value: 82500, prefix: 'KES ', type: 'currency' },
-  { id: 2, label: 'Avg. Engagement', value: '9.8%', trend: 0.5, type: 'up' },
+  { id: 1, label: 'Total Earnings', value: 82500, type: 'currency' },
+  { id: 2, label: 'Avg. Engagement', value: 9.8, suffix: '%', trend: 0.5, type: 'up' },
   { id: 3, label: 'Campaigns Won', value: 4, trend: 1, type: 'up' },
-  { id: 4, label: 'Success Score', value: '98%', trend: -1, type: 'down' },
+  { id: 4, label: 'Success Score', value: 98, suffix: '%', trend: -1, type: 'down' },
 ];
 
 const ACTIVE_TASKS = [
@@ -82,25 +84,25 @@ const RECENT_EARNINGS = [
 
 // --- MICRO COMPONENTS ---
 
-const StatusBadge = ({ status }) => {
-  const styles = {
+const StatusBadge = ({ status }: {status: string}) => {
+  const styles: {[key: string]: string} = {
     Pending: "bg-amber-500/10 text-amber-400 border-amber-500/20",
     Approved: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
     Submitted: "bg-blue-500/10 text-blue-400 border-blue-500/20",
     "Changes Requested": "bg-red-500/10 text-red-400 border-red-500/20",
   };
   return (
-    <span className={cn('px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border', styles[status] || styles.Draft)}>
+    <span className={cn('px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border', styles[status] || 'bg-slate-500/10 text-slate-400 border-slate-500/20')}>
       {status}
     </span>
   );
 };
 
-const UserAvatar = ({ src, size = "lg" }) => {
+const UserAvatar = ({ src, size = "lg" }: {src: string, size?: 'md'| 'lg'}) => {
   const sizeClasses = { md: "w-10 h-10", lg: "w-20 h-20" };
   return (
     <div className={cn(sizeClasses[size], 'rounded-full border-2 border-slate-700 bg-slate-800 flex items-center justify-center overflow-hidden shrink-0 shadow-lg')}>
-      {src ? <Image src={src} alt="user" width={80} height={80} className="w-full h-full object-cover" /> : null}
+      <Image src={src} alt="user" width={80} height={80} className="w-full h-full object-cover" />
     </div>
   );
 };
@@ -178,9 +180,9 @@ export default function InfluencerDashboard() {
                         <h1 className="text-3xl font-black text-white tracking-tight">Sheng Talk</h1>
                         <p className="text-purple-400 font-medium text-lg">@shengtalk_daily</p>
                     </div>
-                    <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 border border-white/10 text-xs font-medium text-slate-300 hover:text-white hover:border-white/20 transition-colors">
-                        <Edit size={14} /> Edit Profile
-                    </button>
+                    <Button variant="outline" className="bg-slate-800 border-white/10 text-slate-300 hover:bg-slate-700 hover:text-white">
+                        <Edit size={14} className="mr-2" /> Edit Profile
+                    </Button>
                 </div>
                 <div className="flex items-center gap-4 mt-4 text-sm">
                     <div className="flex items-center gap-1.5"><Star size={14} className="text-amber-400" /><span className="text-slate-300">Micro Influencer</span></div>
@@ -196,12 +198,12 @@ export default function InfluencerDashboard() {
                     <p className="text-sm font-medium text-slate-400 mb-2">{metric.label}</p>
                     <div className="flex items-baseline gap-2">
                         <h3 className="text-3xl font-bold text-white">
-                        {metric.type === 'currency' ? formatCurrency(metric.value) : metric.value}
+                        {metric.type === 'currency' ? formatCurrency(metric.value as number) : `${metric.value}${metric.suffix || ''}`}
                         </h3>
                         {metric.trend && (
                             <div className={cn('flex items-center text-xs font-bold', metric.type === 'up' ? 'text-emerald-400' : 'text-red-400')}>
                                 <ArrowUpRight size={12} className={cn(metric.type === 'down' && 'rotate-90')}/>
-                                {Math.abs(metric.trend)}%
+                                {Math.abs(metric.trend as number)}%
                             </div>
                         )}
                     </div>
@@ -225,9 +227,9 @@ export default function InfluencerDashboard() {
                         </div>
                         <div className="flex items-center justify-end gap-4">
                           <StatusBadge status={task.status} />
-                          <button className="p-2 text-slate-400 hover:text-white transition-colors rounded-lg hover:bg-slate-700">
+                          <Button variant="ghost" size="icon" className="p-2 text-slate-400 hover:text-white transition-colors rounded-lg hover:bg-slate-700">
                              <ArrowUpRight size={16} />
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     ))}
@@ -247,9 +249,9 @@ export default function InfluencerDashboard() {
                       <p className="text-sm font-mono font-bold text-emerald-400">{formatCurrency(item.amount)}</p>
                     </div>
                   ))}
-                  <button className="w-full text-center py-2 text-xs font-bold text-purple-400 hover:text-purple-300">
+                  <Button variant="outline" className="w-full text-center py-2 text-xs font-bold text-purple-400 hover:text-purple-300 bg-transparent border-purple-500/20 hover:bg-purple-500/10">
                     View Wallet
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
