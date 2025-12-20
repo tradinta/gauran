@@ -1,7 +1,7 @@
 "use client";
 
 import Image from 'next/image';
-import { CheckCircle, Star, Plus, ArrowUpRight } from 'lucide-react';
+import { CheckCircle, Star, Plus, ArrowUpRight, Check } from 'lucide-react';
 import type { Influencer } from '@/lib/influencers';
 import { TIERS } from '@/lib/influencers';
 import SpotlightCard from '@/components/guarantor/spotlight-card';
@@ -12,10 +12,11 @@ import { Button } from '@/components/ui/button';
 interface InfluencerCardProps {
   influencer: Influencer;
   onCardClick: () => void;
-  onAddClick: () => void;
+  onToggleSelection: () => void;
+  isSelected: boolean;
 }
 
-export default function InfluencerCard({ influencer, onCardClick, onAddClick }: InfluencerCardProps) {
+export default function InfluencerCard({ influencer, onCardClick, onToggleSelection, isSelected }: InfluencerCardProps) {
   const tierInfo = TIERS[influencer.tier];
 
   return (
@@ -88,8 +89,17 @@ export default function InfluencerCard({ influencer, onCardClick, onAddClick }: 
                 <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white" onClick={onCardClick}>
                   View Rates <ArrowUpRight size={14} className="ml-1" />
                 </Button>
-                <Button size="sm" className="bg-primary/10 border border-primary/20 text-primary hover:bg-primary/20" onClick={onAddClick}>
-                  <Plus size={16} />
+                <Button 
+                  size="sm" 
+                  className={cn(
+                    "transition-colors",
+                    isSelected 
+                      ? "bg-green-500/20 border border-green-500/30 text-green-400 hover:bg-green-500/30"
+                      : "bg-primary/10 border border-primary/20 text-primary hover:bg-primary/20"
+                  )} 
+                  onClick={onToggleSelection}
+                >
+                  {isSelected ? <Check size={16} /> : <Plus size={16} />}
                 </Button>
               </div>
            </div>

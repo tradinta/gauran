@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { type Influencer } from '@/lib/influencers';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Trash2, X } from 'lucide-react';
+import { ArrowRight, Settings, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -88,8 +88,8 @@ export default function CampaignTray({ selectedInfluencers, onRemove, onLaunch }
               size="lg"
               className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold shadow-[0_0_20px_hsl(var(--primary)/0.4)]"
             >
-              Deploy Campaign
-              <ArrowRight className="ml-2" />
+              Configure Campaign
+              <Settings className="ml-2" />
             </Button>
           </div>
         </div>

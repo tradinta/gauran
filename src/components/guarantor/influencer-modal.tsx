@@ -11,32 +11,28 @@ import {
   Clock, 
   Zap, 
   ArrowUpRight,
-  Plus
+  Plus,
+  Check
 } from 'lucide-react';
 import { type Influencer, TIERS } from '@/lib/influencers';
 import { cn } from '@/lib/utils';
 import StatBadge from './stat-badge';
 import { Button } from '@/components/ui/button';
-import { useToast } from '@/hooks/use-toast';
 
 interface InfluencerModalProps {
   influencer: Influencer | null;
   onClose: () => void;
-  onAddToCampaign: (influencer: Influencer) => void;
+  onToggleCampaign: (influencer: Influencer) => void;
+  isSelected: boolean;
 }
 
-export default function InfluencerModal({ influencer, onClose, onAddToCampaign }: InfluencerModalProps) {
-  const { toast } = useToast();
+export default function InfluencerModal({ influencer, onClose, onToggleCampaign, isSelected }: InfluencerModalProps) {
   if (!influencer) return null;
 
   const tierInfo = TIERS[influencer.tier];
 
-  const handleAdd = () => {
-    onAddToCampaign(influencer);
-    toast({
-      title: "Influencer Added",
-      description: `${influencer.name} has been added to your campaign.`,
-    })
+  const handleToggle = () => {
+    onToggleCampaign(influencer);
   }
 
   return (
@@ -133,8 +129,17 @@ export default function InfluencerModal({ influencer, onClose, onAddToCampaign }
                  <ArrowUpRight size={18} />
                </span>
              </Button>
-             <Button variant="outline" size="lg" className="px-6 py-4 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl border-white/10" onClick={handleAdd}>
-               <Plus size={20} />
+             <Button 
+                variant="outline" 
+                size="lg" 
+                className={cn("px-6 py-4 rounded-xl border-white/10 transition-colors", 
+                  isSelected 
+                    ? "bg-green-500/20 text-green-400 hover:bg-green-500/30 border-green-500/30"
+                    : "bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white"
+                )} 
+                onClick={handleToggle}
+              >
+               {isSelected ? <Check size={20} /> : <Plus size={20} />}
              </Button>
            </div>
            

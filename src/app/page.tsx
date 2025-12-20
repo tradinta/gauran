@@ -12,19 +12,27 @@ import CampaignsView from '@/components/guarantor/campaigns-view';
 import WalletView from '@/components/guarantor/wallet-view';
 import CampaignTray from '@/components/guarantor/campaign-tray';
 import { Toaster } from '@/components/ui/toaster';
+import { useToast } from '@/hooks/use-toast';
 
 export default function GuarantorApp() {
   const [activeTab, setActiveTab] = useState('marketplace');
   const [selectedInfluencer, setSelectedInfluencer] = useState<Influencer | null>(null);
   const [filteredInfluencers, setFilteredInfluencers] = useState<Influencer[]>(INFLUENCERS);
   const [campaignSelection, setCampaignSelection] = useState<Influencer[]>([]);
+  const { toast } = useToast();
 
-  const handleAddToCampaign = (influencer: Influencer) => {
+  const handleToggleCampaignSelection = (influencer: Influencer) => {
     setCampaignSelection((prev) => {
-      if (prev.find((i) => i.id === influencer.id)) {
-        return prev;
+      const isInCampaign = prev.some((i) => i.id === influencer.id);
+      if (isInCampaign) {
+        return prev.filter((i) => i.id !== influencer.id);
+      } else {
+        toast({
+          title: "Influencer Added",
+          description: `${influencer.name} has been added to your campaign selection.`,
+        });
+        return [...prev, influencer];
       }
-      return [...prev, influencer];
     });
   };
 
@@ -36,6 +44,10 @@ export default function GuarantorApp() {
     // For now, just switches to the campaigns tab and clears selection
     setActiveTab('campaigns');
     setCampaignSelection([]);
+    toast({
+      title: 'Campaign Configuration',
+      description: 'Configure your campaign details for the selected influencers.',
+    });
   };
 
   return (
@@ -52,7 +64,8 @@ export default function GuarantorApp() {
             influencers={filteredInfluencers}
             setFilteredInfluencers={setFilteredInfluencers}
             onInfluencerClick={(influencer) => setSelectedInfluencer(influencer)}
-            onAddToCampaign={handleAddToCampaign}
+            onToggleCampaign={handleToggleCampaignSelection}
+            campaignSelection={campaignSelection}
           />
         )}
         {activeTab === 'campaigns' && <CampaignsView />}
@@ -64,7 +77,8 @@ export default function GuarantorApp() {
           <InfluencerModal 
             influencer={selectedInfluencer} 
             onClose={() => setSelectedInfluencer(null)} 
-            onAddToCampaign={handleAddToCampaign}
+            onToggleCampaign={handleToggleCampaignSelection}
+            isSelected={campaignSelection.some(i => i.id === selectedInfluencer.id)}
           />
         )}
       </Suspense>
