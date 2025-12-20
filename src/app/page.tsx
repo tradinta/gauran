@@ -18,6 +18,7 @@ export default function Home() {
   const [filteredInfluencers, setFilteredInfluencers] = useState<Influencer[]>(INFLUENCERS);
   const [selectedInfluencer, setSelectedInfluencer] = useState<Influencer | null>(null);
   const [campaignSelection, setCampaignSelection] = useState<Influencer[]>([]);
+  const [isConfiguringCampaign, setIsConfiguringCampaign] = useState(false);
 
   const handleToggleCampaign = (influencer: Influencer) => {
     setCampaignSelection(prev =>
@@ -29,8 +30,14 @@ export default function Home() {
 
   const handleLaunchCampaign = () => {
     setActiveTab('campaigns');
-    // We can pass the selected influencers to the campaigns view later
+    setIsConfiguringCampaign(true);
   };
+
+  const handleExitCampaignConfig = () => {
+    setIsConfiguringCampaign(false);
+    // Optionally, reset to marketplace view
+    // setActiveTab('marketplace'); 
+  }
   
   return (
     <div className="flex flex-col min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-primary/30 selection:text-primary-foreground">
@@ -47,7 +54,13 @@ export default function Home() {
             campaignSelection={campaignSelection}
           />
         )}
-        {activeTab === 'campaigns' && <CampaignsView />}
+        {activeTab === 'campaigns' && (
+          <CampaignsView 
+            selectedInfluencers={campaignSelection}
+            isConfiguring={isConfiguringCampaign}
+            onExit={handleExitCampaignConfig}
+          />
+        )}
         {activeTab === 'wallet' && <WalletView />}
       </div>
 
@@ -65,11 +78,13 @@ export default function Home() {
       </AnimatePresence>
 
       <AnimatePresence>
-        <CampaignTray
-          selectedInfluencers={campaignSelection}
-          onRemove={(id) => setCampaignSelection(prev => prev.filter(i => i.id !== id))}
-          onLaunch={handleLaunchCampaign}
-        />
+        {campaignSelection.length > 0 && !isConfiguringCampaign && activeTab !== 'campaigns' && (
+           <CampaignTray
+              selectedInfluencers={campaignSelection}
+              onRemove={(id) => setCampaignSelection(prev => prev.filter(i => i.id !== id))}
+              onLaunch={handleLaunchCampaign}
+           />
+        )}
       </AnimatePresence>
     </div>
   );

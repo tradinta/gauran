@@ -1,9 +1,24 @@
+"use client";
+
 import CampaignBriefForm from '@/components/guarantor/campaign-brief-form';
+import CampaignWizard from '@/components/guarantor/campaign-wizard';
+import { type Influencer } from '@/lib/influencers';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Plus } from 'lucide-react';
+import { Plus, Users } from 'lucide-react';
 
-export default function CampaignsView() {
+interface CampaignsViewProps {
+  selectedInfluencers: Influencer[];
+  isConfiguring: boolean;
+  onExit: () => void;
+}
+
+export default function CampaignsView({ selectedInfluencers, isConfiguring, onExit }: CampaignsViewProps) {
+  
+  if (isConfiguring) {
+    return <CampaignWizard initialInfluencers={selectedInfluencers} onExit={onExit} />;
+  }
+
   return (
     <main className="relative pt-12 pb-12 px-6 max-w-7xl mx-auto z-10">
       <div className="mb-12 text-center md:text-left">
@@ -28,9 +43,12 @@ export default function CampaignsView() {
         <Card className="bg-slate-900/40 border-white/10 text-center">
             <CardHeader>
                 <CardTitle className="text-slate-400">No Active Campaigns</CardTitle>
+                 <div className="mx-auto p-4 bg-slate-800/50 rounded-full w-fit mt-4">
+                    <Users className="w-8 h-8 text-slate-500" />
+                 </div>
             </CardHeader>
             <CardContent>
-                <p className="text-slate-500">Create a campaign brief above or start a new campaign to see it here.</p>
+                <p className="text-slate-500">Go to the marketplace to select influencers and start a new campaign.</p>
             </CardContent>
         </Card>
       </div>

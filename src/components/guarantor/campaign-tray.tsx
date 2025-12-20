@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { type Influencer } from '@/lib/influencers';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Settings, X } from 'lucide-react';
+import { Settings, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -19,10 +19,6 @@ export default function CampaignTray({ selectedInfluencers, onRemove, onLaunch }
     const price = parseInt(influencer.rateCard.post.replace('KES ', '').replace(/,/g, ''));
     return acc + price;
   }, 0);
-
-  if (selectedInfluencers.length === 0) {
-    return null;
-  }
 
   return (
     <motion.div
