@@ -11,21 +11,33 @@ import {
   Clock, 
   Zap, 
   ArrowUpRight,
-  Briefcase
+  Plus
 } from 'lucide-react';
 import { type Influencer, TIERS } from '@/lib/influencers';
 import { cn } from '@/lib/utils';
 import StatBadge from './stat-badge';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
 
 interface InfluencerModalProps {
   influencer: Influencer | null;
   onClose: () => void;
+  onAddToCampaign: (influencer: Influencer) => void;
 }
 
-export default function InfluencerModal({ influencer, onClose }: InfluencerModalProps) {
+export default function InfluencerModal({ influencer, onClose, onAddToCampaign }: InfluencerModalProps) {
+  const { toast } = useToast();
   if (!influencer) return null;
 
   const tierInfo = TIERS[influencer.tier];
+
+  const handleAdd = () => {
+    onAddToCampaign(influencer);
+    toast({
+      title: "Influencer Added",
+      description: `${influencer.name} has been added to your campaign.`,
+    })
+  }
 
   return (
     <div 
@@ -114,16 +126,16 @@ export default function InfluencerModal({ influencer, onClose }: InfluencerModal
            </div>
 
            <div className="flex gap-4">
-             <button className="flex-1 group relative overflow-hidden bg-primary hover:bg-primary/90 text-white font-bold py-4 rounded-xl shadow-[0_0_30px_hsl(var(--primary)/0.3)] transition-all active:scale-[0.98]">
+             <Button className="flex-1 group relative overflow-hidden bg-primary hover:bg-primary/90 text-white font-bold py-4 rounded-xl shadow-[0_0_30px_hsl(var(--primary)/0.3)] transition-all active:scale-[0.98]">
                <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:animate-shimmer" />
                <span className="relative flex items-center justify-center gap-2">
                  Book {influencer.name.split(' ')[0]} 
                  <ArrowUpRight size={18} />
                </span>
-             </button>
-             <button className="px-6 py-4 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl border border-white/10 transition-colors">
-               <Briefcase size={20} />
-             </button>
+             </Button>
+             <Button variant="outline" size="lg" className="px-6 py-4 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl border-white/10" onClick={handleAdd}>
+               <Plus size={20} />
+             </Button>
            </div>
            
            <div className="mt-6 text-center">

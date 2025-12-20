@@ -10,9 +10,10 @@ interface MarketplaceViewProps {
   influencers: Influencer[];
   setFilteredInfluencers: React.Dispatch<React.SetStateAction<Influencer[]>>;
   onInfluencerClick: (influencer: Influencer) => void;
+  onAddToCampaign: (influencer: Influencer) => void;
 }
 
-export default function MarketplaceView({ influencers, setFilteredInfluencers, onInfluencerClick }: MarketplaceViewProps) {
+export default function MarketplaceView({ influencers, setFilteredInfluencers, onInfluencerClick, onAddToCampaign }: MarketplaceViewProps) {
   
   const handleFilterChange = (filter: string) => {
     if (filter === 'ALL') {
@@ -76,7 +77,8 @@ export default function MarketplaceView({ influencers, setFilteredInfluencers, o
           <InfluencerCard 
             key={influencer.id}
             influencer={influencer}
-            onClick={() => onInfluencerClick(influencer)}
+            onCardClick={() => onInfluencerClick(influencer)}
+            onAddClick={() => onAddToCampaign(influencer)}
           />
         ))}
       </div>

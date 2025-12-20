@@ -1,29 +1,30 @@
 "use client";
 
 import Image from 'next/image';
-import { CheckCircle, Star, ChevronRight } from 'lucide-react';
+import { CheckCircle, Star, Plus, ArrowUpRight } from 'lucide-react';
 import type { Influencer } from '@/lib/influencers';
 import { TIERS } from '@/lib/influencers';
 import SpotlightCard from '@/components/guarantor/spotlight-card';
 import PlatformIcon from '@/components/guarantor/platform-icon';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 
 interface InfluencerCardProps {
   influencer: Influencer;
-  onClick: () => void;
+  onCardClick: () => void;
+  onAddClick: () => void;
 }
 
-export default function InfluencerCard({ influencer, onClick }: InfluencerCardProps) {
+export default function InfluencerCard({ influencer, onCardClick, onAddClick }: InfluencerCardProps) {
   const tierInfo = TIERS[influencer.tier];
 
   return (
     <SpotlightCard 
-      onClick={onClick}
-      className="group cursor-pointer hover:shadow-2xl hover:shadow-primary/10"
+      className="group"
     >
       <div className="h-full flex flex-col">
         {/* Image Area */}
-        <div className="h-48 overflow-hidden relative">
+        <div className="h-48 overflow-hidden relative cursor-pointer" onClick={onCardClick}>
           <div className="absolute inset-0 bg-gradient-to-t from-[#020617] via-transparent to-transparent z-10" />
           <Image 
             src={influencer.image} 
@@ -43,7 +44,7 @@ export default function InfluencerCard({ influencer, onClick }: InfluencerCardPr
 
         {/* Content Area */}
         <div className="p-6 pt-2 relative z-20 flex-1 flex flex-col">
-           <div className="flex justify-between items-start mb-4">
+           <div className="flex justify-between items-start mb-4 cursor-pointer" onClick={onCardClick}>
               <div>
                 <h3 className="font-bold text-xl text-white group-hover:text-primary transition-colors flex items-center gap-2">
                   {influencer.name}
@@ -75,7 +76,7 @@ export default function InfluencerCard({ influencer, onClick }: InfluencerCardPr
               </div>
            </div>
 
-           <div className="mt-auto flex items-center justify-between">
+           <div className="mt-auto flex items-center justify-between gap-2">
               <div className="flex -space-x-2">
                  {influencer.platforms.slice(0, 3).map((p, i) => (
                    <div key={i} className="w-8 h-8 rounded-full bg-slate-800 border-2 border-[#020617] flex items-center justify-center z-10">
@@ -83,9 +84,14 @@ export default function InfluencerCard({ influencer, onClick }: InfluencerCardPr
                    </div>
                  ))}
               </div>
-              <span className="text-xs font-bold text-primary group-hover:translate-x-1 transition-transform flex items-center gap-1">
-                 View Rates <ChevronRight size={14} />
-              </span>
+              <div className="flex items-center gap-2">
+                <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white" onClick={onCardClick}>
+                  View Rates <ArrowUpRight size={14} className="ml-1" />
+                </Button>
+                <Button size="sm" className="bg-primary/10 border border-primary/20 text-primary hover:bg-primary/20" onClick={onAddClick}>
+                  <Plus size={16} />
+                </Button>
+              </div>
            </div>
         </div>
       </div>
