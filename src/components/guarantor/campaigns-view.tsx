@@ -47,7 +47,7 @@ const CampaignCard = ({ campaign, index }: { campaign: Campaign, index: number }
         >
             <SpotlightCard className="group h-full">
                 <div className="h-full flex flex-col">
-                    <div className="h-48 overflow-hidden relative cursor-pointer">
+                    <div className="h-48 overflow-hidden relative cursor-pointer" onClick={() => router.push(`/campaigns/${campaign.id}`)}>
                         <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent z-10" />
                         <img 
                             src={campaign.coverImage} 
@@ -58,7 +58,7 @@ const CampaignCard = ({ campaign, index }: { campaign: Campaign, index: number }
                     </div>
                     <div className="p-5 flex-1 flex flex-col">
                          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">{campaign.brandName}</p>
-                         <h3 className="font-bold text-lg text-white group-hover:text-primary transition-colors mt-1 mb-3 leading-snug">{campaign.campaignTitle}</h3>
+                         <h3 className="font-bold text-lg text-white group-hover:text-primary transition-colors mt-1 mb-3 leading-snug cursor-pointer" onClick={() => router.push(`/campaigns/${campaign.id}`)}>{campaign.campaignTitle}</h3>
                          
                          <div className="flex items-center gap-2 my-2">
                             {campaign.eligibleTiers.map(tier => (
@@ -84,7 +84,7 @@ const CampaignCard = ({ campaign, index }: { campaign: Campaign, index: number }
                          </div>
                     </div>
                      <div className="p-3 bg-slate-950/50">
-                        <Button className="w-full font-bold" variant="outline" onClick={() => router.push('/dashboard')}>
+                        <Button className="w-full font-bold" variant="outline" onClick={() => router.push(`/campaigns/${campaign.id}`)}>
                             View Details & Apply
                         </Button>
                     </div>
