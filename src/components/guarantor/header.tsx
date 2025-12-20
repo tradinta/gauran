@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 
 type HeaderProps = {
   activeTab: string;
@@ -49,10 +50,10 @@ export default function Header({ activeTab, setActiveTab }: HeaderProps) {
           ))}
         </div>
 
-        <div className="flex items-center gap-6">
-           <div className="hidden md:flex flex-col items-end">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Balance</span>
-              <span className="text-sm font-mono text-accent">KES 450,200</span>
+        <div className="flex items-center gap-4">
+           <div className="hidden md:flex items-center gap-4 text-sm font-medium">
+             <Link href="/dashboard" className="text-slate-400 hover:text-white transition-colors">Client Dashboard</Link>
+             <Link href="/influencer/dashboard" className="text-slate-400 hover:text-white transition-colors">Influencer Dashboard</Link>
            </div>
            <div className="w-10 h-10 rounded-full bg-gradient-to-r from-slate-700 to-slate-600 border border-white/10 ring-2 ring-black flex items-center justify-center text-xs font-bold text-white shadow-lg cursor-pointer hover:ring-primary/50 transition-all">
               JD
