@@ -1,6 +1,7 @@
 
 'use client';
 
+import React from 'react';
 import { notFound, useRouter } from 'next/navigation';
 import { OPEN_CAMPAIGNS, type Campaign } from '@/lib/campaigns';
 import { TIERS, type Tier } from '@/lib/influencers';
@@ -138,4 +139,3 @@ export default function CampaignDetailPage({ params }: { params: { id: string } 
         </div>
     );
 }
-
