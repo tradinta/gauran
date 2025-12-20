@@ -1,3 +1,4 @@
+
 "use client";
 import { useState } from 'react';
 import type { Influencer } from '@/lib/influencers';
@@ -12,6 +13,8 @@ import WalletView from '@/components/guarantor/wallet-view';
 import InfluencerModal from '@/components/guarantor/influencer-modal';
 import CampaignTray from '@/components/guarantor/campaign-tray';
 import { AnimatePresence } from 'framer-motion';
+import { useRouter } from 'next/navigation';
+import CampaignWizard from '@/components/guarantor/campaign-wizard';
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState('marketplace');
@@ -19,6 +22,7 @@ export default function Home() {
   const [selectedInfluencer, setSelectedInfluencer] = useState<Influencer | null>(null);
   const [campaignSelection, setCampaignSelection] = useState<Influencer[]>([]);
   const [isConfiguringCampaign, setIsConfiguringCampaign] = useState(false);
+  const router = useRouter();
 
   const handleToggleCampaign = (influencer: Influencer) => {
     setCampaignSelection(prev =>
@@ -30,19 +34,45 @@ export default function Home() {
 
   const handleLaunchCampaign = (influencers?: Influencer[]) => {
     const influencersToConfigure = influencers || campaignSelection;
-    if (influencersToConfigure.length === 0 && activeTab !== 'campaigns') {
+    if (influencersToConfigure.length === 0) {
       // If we are on campaigns tab and click "Create New", it's ok to have 0.
-      setActiveTab('marketplace');
+      setActiveTab('campaigns');
       return;
     }
-    setActiveTab('campaigns');
     setIsConfiguringCampaign(true);
+    // We navigate to the campaigns tab, which will now show the wizard
+    setActiveTab('campaigns');
   };
 
   const handleExitCampaignConfig = () => {
     setIsConfiguringCampaign(false);
     // Go back to the marketplace after finishing a configuration
     setActiveTab('marketplace'); 
+  }
+
+  const renderContent = () => {
+    if (isConfiguringCampaign) {
+      return <CampaignWizard initialInfluencers={campaignSelection} onExit={handleExitCampaignConfig} />;
+    }
+
+    switch(activeTab) {
+      case 'marketplace':
+        return (
+          <MarketplaceView
+            influencers={filteredInfluencers}
+            setFilteredInfluencers={setFilteredInfluencers}
+            onInfluencerClick={setSelectedInfluencer}
+            onToggleCampaign={handleToggleCampaign}
+            campaignSelection={campaignSelection}
+          />
+        );
+      case 'campaigns':
+        return <CampaignsView selectedInfluencers={campaignSelection} onExit={handleExitCampaignConfig} />;
+      case 'wallet':
+        return <WalletView />;
+      default:
+        return null;
+    }
   }
   
   return (
@@ -51,24 +81,7 @@ export default function Home() {
       <Header activeTab={activeTab} setActiveTab={setActiveTab} />
       
       <div className="flex-grow">
-        {activeTab === 'marketplace' && (
-          <MarketplaceView
-            influencers={filteredInfluencers}
-            setFilteredInfluencers={setFilteredInfluencers}
-            onInfluencerClick={setSelectedInfluencer}
-            onToggleCampaign={handleToggleCampaign}
-            campaignSelection={campaignSelection}
-          />
-        )}
-        {activeTab === 'campaigns' && (
-          <CampaignsView 
-            selectedInfluencers={campaignSelection}
-            isConfiguring={isConfiguringCampaign}
-            onExit={handleExitCampaignConfig}
-            onLaunch={handleLaunchCampaign}
-          />
-        )}
-        {activeTab === 'wallet' && <WalletView />}
+        {renderContent()}
       </div>
 
       <Footer />
@@ -85,7 +98,7 @@ export default function Home() {
       </AnimatePresence>
 
       <AnimatePresence>
-        {campaignSelection.length > 0 && !isConfiguringCampaign && activeTab !== 'campaigns' && (
+        {campaignSelection.length > 0 && !isConfiguringCampaign && activeTab === 'marketplace' && (
            <CampaignTray
               selectedInfluencers={campaignSelection}
               onRemove={(id) => setCampaignSelection(prev => prev.filter(i => i.id !== id))}

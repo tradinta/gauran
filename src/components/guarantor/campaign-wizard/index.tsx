@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -47,6 +48,9 @@ export default function CampaignWizard({ initialInfluencers, onExit }: CampaignW
   const handleBack = () => setStep(prev => Math.max(prev - 1, 0));
 
   const isNextDisabled = () => {
+    if (step === 0 && campaignData.influencers.length === 0) {
+        return true;
+    }
     if (step === 1 && (!campaignData.name || !campaignData.brief)) {
       return true;
     }
