@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { Influencer } from '@/lib/influencers';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -18,7 +18,7 @@ interface CampaignWizardProps {
 }
 
 const STEPS = [
-  { id: 'review', title: 'Review Selection', component: Step1ReviewSelection },
+  { id: 'review', title: 'Target Influencers', component: Step1ReviewSelection },
   { id: 'brief', title: 'Campaign Brief', component: Step2CampaignBrief },
   { id: 'packages', title: 'Define Packages', component: Step3DefinePackages },
   { id: 'schedule', title: 'Schedule & Logistics', component: Step4ScheduleAndLogistics },
@@ -29,6 +29,7 @@ export default function CampaignWizard({ initialInfluencers, onExit }: CampaignW
   const [step, setStep] = useState(0);
   const [campaignData, setCampaignData] = useState({
     influencers: initialInfluencers,
+    targetTiers: [],
     name: '',
     goal: '',
     brief: '',
@@ -37,6 +38,15 @@ export default function CampaignWizard({ initialInfluencers, onExit }: CampaignW
     schedule: {},
     sendProducts: false,
   });
+
+  // Reset wizard if initial influencers change (e.g. starting a new campaign)
+  useEffect(() => {
+    setCampaignData(prev => ({
+        ...prev,
+        influencers: initialInfluencers,
+        // Reset other fields if needed
+    }));
+  }, [initialInfluencers]);
 
   const updateCampaignData = (data: Partial<typeof campaignData>) => {
     setCampaignData(prev => ({ ...prev, ...data }));
@@ -48,27 +58,42 @@ export default function CampaignWizard({ initialInfluencers, onExit }: CampaignW
   const handleBack = () => setStep(prev => Math.max(prev - 1, 0));
 
   const isNextDisabled = () => {
-    if (step === 0 && campaignData.influencers.length === 0) {
+    const isDirectOutreach = campaignData.influencers.length > 0;
+    // For open campaigns, we need at least one tier selected in step 1
+    if (step === 0 && !isDirectOutreach && campaignData.targetTiers.length === 0) {
         return true;
     }
+    // For all campaigns, name and brief are required in step 2
     if (step === 1 && (!campaignData.name || !campaignData.brief)) {
       return true;
     }
     return false;
   }
 
+  const getWizardTitle = () => {
+    return campaignData.influencers.length > 0
+      ? 'Configure Direct Campaign'
+      : 'Create Open Campaign';
+  };
+
+  const getWizardDescription = () => {
+    return campaignData.influencers.length > 0
+      ? `You are sending a direct offer to ${campaignData.influencers.length} selected influencer(s).`
+      : 'You are creating a public campaign listing that influencers can apply to.';
+  };
+
   return (
     <main className="relative pt-12 pb-24 px-6 max-w-7xl mx-auto z-10 w-full">
       <div className="mb-12">
         <Button variant="ghost" onClick={onExit} className="mb-4 text-slate-400 hover:text-white">
           <ArrowLeft className="mr-2" />
-          Back to Marketplace
+          {campaignData.influencers.length > 0 ? 'Back to Marketplace' : 'Back to Campaigns'}
         </Button>
         <h1 className="text-4xl md:text-5xl font-black text-white mb-3 tracking-tight leading-tight">
-          Configure Your Campaign
+          {getWizardTitle()}
         </h1>
         <p className="text-slate-400 max-w-2xl text-lg font-light">
-          Follow these steps to configure and launch your influencer swarm.
+          {getWizardDescription()}
         </p>
       </div>
 

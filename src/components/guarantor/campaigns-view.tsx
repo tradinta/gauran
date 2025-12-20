@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from 'react';
-import { type Influencer } from '@/lib/influencers';
+import type { Influencer } from '@/lib/influencers';
 import { Button } from '@/components/ui/button';
 import { Plus, Search, Filter, Rows, LayoutGrid } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -12,10 +12,13 @@ import { TIERS } from '@/lib/influencers';
 import { cn } from '@/lib/utils';
 import SpotlightCard from './spotlight-card';
 import { useRouter } from 'next/navigation';
+import CampaignWizard from './campaign-wizard';
 
 interface CampaignsViewProps {
-  selectedInfluencers: Influencer[];
-  onExit: () => void;
+  onLaunchWizard: () => void;
+  isConfiguring: boolean;
+  onExitWizard: () => void;
+  initialInfluencers: Influencer[];
 }
 
 
@@ -95,8 +98,12 @@ const CampaignCard = ({ campaign, index }: { campaign: Campaign, index: number }
 };
 
 
-export default function CampaignsView({ selectedInfluencers, onExit }: CampaignsViewProps) {
+export default function CampaignsView({ onLaunchWizard, isConfiguring, onExitWizard, initialInfluencers }: CampaignsViewProps) {
   const [layout, setLayout] = useState<'grid' | 'list'>('grid');
+
+  if (isConfiguring) {
+    return <CampaignWizard initialInfluencers={initialInfluencers} onExit={onExitWizard} />;
+  }
   
   return (
     <main className="relative pt-12 pb-12 px-6 max-w-7xl mx-auto z-10">
@@ -109,7 +116,7 @@ export default function CampaignsView({ selectedInfluencers, onExit }: Campaigns
             Browse and apply to campaigns from leading brands in the region.
           </p>
         </div>
-        <Button onClick={() => { /* This should eventually open a 'create campaign' wizard for clients */ }} className="mt-4 md:mt-0">
+        <Button onClick={onLaunchWizard} className="mt-4 md:mt-0">
           <Plus className="mr-2 h-4 w-4" />
           Create Campaign
         </Button>

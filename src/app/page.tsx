@@ -32,13 +32,7 @@ export default function Home() {
     );
   };
 
-  const handleLaunchCampaign = (influencers?: Influencer[]) => {
-    const influencersToConfigure = influencers || campaignSelection;
-    if (influencersToConfigure.length === 0) {
-      // If we are on campaigns tab and click "Create New", it's ok to have 0.
-      setActiveTab('campaigns');
-      return;
-    }
+  const handleLaunchCampaign = () => {
     setIsConfiguringCampaign(true);
     // We navigate to the campaigns tab, which will now show the wizard
     setActiveTab('campaigns');
@@ -46,15 +40,12 @@ export default function Home() {
 
   const handleExitCampaignConfig = () => {
     setIsConfiguringCampaign(false);
+    setCampaignSelection([]);
     // Go back to the marketplace after finishing a configuration
     setActiveTab('marketplace'); 
   }
 
   const renderContent = () => {
-    if (isConfiguringCampaign) {
-      return <CampaignWizard initialInfluencers={campaignSelection} onExit={handleExitCampaignConfig} />;
-    }
-
     switch(activeTab) {
       case 'marketplace':
         return (
@@ -67,7 +58,7 @@ export default function Home() {
           />
         );
       case 'campaigns':
-        return <CampaignsView selectedInfluencers={campaignSelection} onExit={handleExitCampaignConfig} />;
+        return <CampaignsView onLaunchWizard={() => setIsConfiguringCampaign(true)} isConfiguring={isConfiguringCampaign} onExitWizard={handleExitCampaignConfig} initialInfluencers={campaignSelection} />;
       case 'wallet':
         return <WalletView />;
       default:
@@ -102,7 +93,7 @@ export default function Home() {
            <CampaignTray
               selectedInfluencers={campaignSelection}
               onRemove={(id) => setCampaignSelection(prev => prev.filter(i => i.id !== id))}
-              onLaunch={() => handleLaunchCampaign()}
+              onLaunch={handleLaunchCampaign}
            />
         )}
       </AnimatePresence>
