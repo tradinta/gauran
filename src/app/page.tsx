@@ -1,10 +1,76 @@
+"use client";
+import { useState } from 'react';
+import type { Influencer } from '@/lib/influencers';
+import { INFLUENCERS } from '@/lib/influencers';
 
-import VoomaClientDashboard from "./dashboard/page";
+import Background from '@/components/guarantor/background';
+import Header from '@/components/guarantor/header';
+import Footer from '@/components/guarantor/footer';
+import MarketplaceView from '@/components/guarantor/marketplace-view';
+import CampaignsView from '@/components/guarantor/campaigns-view';
+import WalletView from '@/components/guarantor/wallet-view';
+import InfluencerModal from '@/components/guarantor/influencer-modal';
+import CampaignTray from '@/components/guarantor/campaign-tray';
+import { AnimatePresence } from 'framer-motion';
 
 export default function Home() {
+  const [activeTab, setActiveTab] = useState('marketplace');
+  const [filteredInfluencers, setFilteredInfluencers] = useState<Influencer[]>(INFLUENCERS);
+  const [selectedInfluencer, setSelectedInfluencer] = useState<Influencer | null>(null);
+  const [campaignSelection, setCampaignSelection] = useState<Influencer[]>([]);
+
+  const handleToggleCampaign = (influencer: Influencer) => {
+    setCampaignSelection(prev =>
+      prev.some(i => i.id === influencer.id)
+        ? prev.filter(i => i.id !== influencer.id)
+        : [...prev, influencer]
+    );
+  };
+
+  const handleLaunchCampaign = () => {
+    setActiveTab('campaigns');
+    // We can pass the selected influencers to the campaigns view later
+  };
+  
   return (
-    <main>
-      <VoomaClientDashboard />
-    </main>
+    <div className="flex flex-col min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-primary/30 selection:text-primary-foreground">
+      <Background />
+      <Header activeTab={activeTab} setActiveTab={setActiveTab} />
+      
+      <div className="flex-grow">
+        {activeTab === 'marketplace' && (
+          <MarketplaceView
+            influencers={filteredInfluencers}
+            setFilteredInfluencers={setFilteredInfluencers}
+            onInfluencerClick={setSelectedInfluencer}
+            onToggleCampaign={handleToggleCampaign}
+            campaignSelection={campaignSelection}
+          />
+        )}
+        {activeTab === 'campaigns' && <CampaignsView />}
+        {activeTab === 'wallet' && <WalletView />}
+      </div>
+
+      <Footer />
+
+      <AnimatePresence>
+        {selectedInfluencer && (
+          <InfluencerModal 
+            influencer={selectedInfluencer} 
+            onClose={() => setSelectedInfluencer(null)}
+            onToggleCampaign={handleToggleCampaign}
+            isSelected={campaignSelection.some(i => i.id === selectedInfluencer.id)}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        <CampaignTray
+          selectedInfluencers={campaignSelection}
+          onRemove={(id) => setCampaignSelection(prev => prev.filter(i => i.id !== id))}
+          onLaunch={handleLaunchCampaign}
+        />
+      </AnimatePresence>
+    </div>
   );
 }
