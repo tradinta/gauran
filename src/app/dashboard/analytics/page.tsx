@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -28,23 +29,27 @@ import {
 import { Bar, CartesianGrid, XAxis, YAxis, BarChart as RechartsBarChart, Line, LineChart, ResponsiveContainer } from 'recharts';
 
 const chartData = [
-  { month: 'January', desktop: 186, mobile: 80 },
-  { month: 'February', desktop: 305, mobile: 200 },
-  { month: 'March', desktop: 237, mobile: 120 },
-  { month: 'April', desktop: 73, mobile: 190 },
-  { month: 'May', desktop: 209, mobile: 130 },
-  { month: 'June', desktop: 214, mobile: 140 },
+  { month: 'January', desktop: 186, mobile: 80, spend: 250 },
+  { month: 'February', desktop: 305, mobile: 200, spend: 350 },
+  { month: 'March', desktop: 237, mobile: 120, spend: 300 },
+  { month: 'April', desktop: 73, mobile: 190, spend: 200 },
+  { month: 'May', desktop: 209, mobile: 130, spend: 400 },
+  { month: 'June', desktop: 214, mobile: 140, spend: 450 },
 ];
 
 const chartConfig = {
   desktop: {
-    label: 'Desktop',
+    label: 'Engagement',
     color: 'hsl(var(--primary))',
   },
   mobile: {
-    label: 'Mobile',
+    label: 'Reach',
     color: 'hsl(var(--accent))',
   },
+   spend: {
+    label: 'Spend',
+    color: 'hsl(var(--chart-3))',
+  }
 };
 
 const AnalyticsCard = ({
@@ -154,10 +159,11 @@ export default function DashboardAnalyticsPage() {
                 <ChartLegend content={<ChartLegendContent />} />
                 <Bar
                   dataKey="desktop"
+                  name="Desktop"
                   fill="var(--color-desktop)"
                   radius={4}
                 />
-                <Bar dataKey="mobile" fill="var(--color-mobile)" radius={4} />
+                <Bar dataKey="mobile" name="Mobile" fill="var(--color-mobile)" radius={4} />
               </RechartsBarChart>
             </ChartContainer>
           </CardContent>
@@ -169,18 +175,58 @@ export default function DashboardAnalyticsPage() {
                 <CardDescription>Monthly trend comparison.</CardDescription>
             </CardHeader>
             <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
-                    <LineChart data={chartData}>
-                        <CartesianGrid strokeDasharray="3 3" className="stroke-white/10"/>
-                        <XAxis dataKey="month" tickLine={false} axisLine={false} tickFormatter={(value) => value.slice(0,3)} />
-                        <YAxis yAxisId="left" tickLine={false} axisLine={false} />
-                        <YAxis yAxisId="right" orientation="right" tickLine={false} axisLine={false} />
-                        <ChartTooltip content={<ChartTooltipContent />} />
-                        <ChartLegend content={<ChartLegendContent />} />
-                        <Line yAxisId="left" type="monotone" dataKey="desktop" name="Engagement" stroke="hsl(var(--primary))" strokeWidth={2} />
-                        <Line yAxisId="right" type="monotone" dataKey="mobile" name="Spend" stroke="hsl(var(--accent))" strokeWidth={2} />
-                    </LineChart>
-                </ResponsiveContainer>
+              <ChartContainer config={chartConfig} className="h-[300px] w-full">
+                <LineChart
+                  accessibilityLayer
+                  data={chartData}
+                  margin={{
+                    left: 12,
+                    right: 12,
+                  }}
+                >
+                  <CartesianGrid vertical={false} strokeDasharray="3 3" className="stroke-white/10" />
+                  <XAxis
+                    dataKey="month"
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
+                    tickFormatter={(value) => value.slice(0, 3)}
+                  />
+                  <YAxis
+                    yAxisId="left"
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
+                    tickFormatter={(value) => `${value}%`}
+                  />
+                  <YAxis
+                    yAxisId="right"
+                    orientation="right"
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
+                    tickFormatter={(value) => `KES ${value / 1000}k`}
+                  />
+                  <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
+                  <ChartLegend content={<ChartLegendContent />} />
+                  <Line
+                    dataKey="desktop"
+                    type="natural"
+                    stroke="var(--color-desktop)"
+                    strokeWidth={2}
+                    yAxisId="left"
+                    dot={false}
+                  />
+                  <Line
+                    dataKey="spend"
+                    type="natural"
+                    stroke="var(--color-spend)"
+                    strokeWidth={2}
+                    yAxisId="right"
+                    dot={false}
+                  />
+                </LineChart>
+              </ChartContainer>
             </CardContent>
         </Card>
       </div>
