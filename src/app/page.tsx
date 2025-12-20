@@ -41,9 +41,7 @@ export default function GuarantorApp() {
   };
   
   const handleLaunchCampaign = () => {
-    // For now, just switches to the campaigns tab and clears selection
     setActiveTab('campaigns');
-    setCampaignSelection([]);
     toast({
       title: 'Campaign Configuration',
       description: 'Configure your campaign details for the selected influencers.',
