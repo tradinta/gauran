@@ -1,37 +1,58 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import type { Influencer, Tier } from '@/lib/influencers';
 import { TIERS } from '@/lib/influencers';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Plus, Trash, Video, Image as ImageIcon, Clock, Copy, Users } from 'lucide-react';
+import { Plus, Trash, Copy } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import PlatformIcon from '@/components/guarantor/platform-icon';
+
 
 type StepProps = {
   data: { influencers: Influencer[] };
   updateData: (data: any) => void;
 };
 
-const DELIVERABLES = [
-  { id: 'reel', label: 'Reel / TikTok', icon: Video },
-  { id: 'post', label: 'Feed Post', icon: ImageIcon },
-  { id: 'story', label: '24h Story', icon: Clock },
+const ALL_DELIVERABLES = [
+  { id: 'instagram-reel', platform: 'instagram', label: 'Instagram Reel', icon: <PlatformIcon platform="instagram" /> },
+  { id: 'instagram-post', platform: 'instagram', label: 'Instagram Post', icon: <PlatformIcon platform="instagram" /> },
+  { id: 'instagram-story', platform: 'instagram', label: 'Instagram Story', icon: <PlatformIcon platform="instagram" /> },
+  { id: 'tiktok-video', platform: 'tiktok', label: 'TikTok Video', icon: <PlatformIcon platform="tiktok" /> },
+  { id: 'twitter-post', platform: 'twitter', label: 'Tweet / Post', icon: <PlatformIcon platform="twitter" /> },
+  { id: 'youtube-short', platform: 'youtube', label: 'YouTube Short', icon: <PlatformIcon platform="youtube" /> },
+  { id: 'youtube-video', platform: 'youtube', label: 'YouTube Video', icon: <PlatformIcon platform="youtube" /> },
+  { id: 'facebook-post', platform: 'facebook', label: 'Facebook Post', icon: <PlatformIcon platform="facebook" /> },
+  { id: 'facebook-story', platform: 'facebook', label: 'Facebook Story', icon: <PlatformIcon platform="facebook" /> },
 ];
+
 
 const TIER_ORDER: Tier[] = ['CELEB', 'MACRO', 'MICRO', 'NANO'];
 
 export default function Step3DefinePackages({ data, updateData }: StepProps) {
   const [packages, setPackages] = useState<Record<Tier, any[]>>({
     CELEB: [],
-    MACRO: [{ id: 1, deliverables: [{ type: 'reel', quantity: 1 }, { type: 'story', quantity: 2 }], contentSource: 'influencer' }],
+    MACRO: [{ id: 1, deliverables: [{ type: 'instagram-reel', quantity: 1 }, { type: 'instagram-story', quantity: 2 }], contentSource: 'influencer' }],
     MICRO: [],
     NANO: [],
   });
+  
+  const availablePlatforms = useMemo(() => {
+    const platforms = new Set<string>();
+    data.influencers.forEach(inf => {
+      inf.platforms.forEach(p => platforms.add(p));
+    });
+    return platforms;
+  }, [data.influencers]);
+
+  const availableDeliverables = useMemo(() => {
+    return ALL_DELIVERABLES.filter(d => availablePlatforms.has(d.platform));
+  }, [availablePlatforms]);
 
   const influencersByTier = TIER_ORDER.filter(tier => 
     data.influencers.some(inf => inf.tier === tier)
@@ -119,13 +140,12 @@ export default function Step3DefinePackages({ data, updateData }: StepProps) {
                                 <div>
                                     <Label className="text-xs text-slate-400 mb-2 block">Deliverables</Label>
                                     <div className="space-y-3">
-                                    {DELIVERABLES.map(deliv => {
+                                    {availableDeliverables.length > 0 ? availableDeliverables.map(deliv => {
                                         const currentVal = pkg.deliverables.find(d => d.type === deliv.id)?.quantity || 0;
-                                        const DelivIcon = deliv.icon;
                                         return (
                                         <div key={deliv.id} className="flex items-center justify-between p-2 rounded-md bg-slate-800/60">
                                             <div className="flex items-center gap-2">
-                                                <DelivIcon className="text-slate-500" size={16}/>
+                                                {deliv.icon}
                                                 <span className="text-sm font-medium text-slate-300">{deliv.label}</span>
                                             </div>
                                             <div className="flex items-center gap-2">
@@ -134,7 +154,9 @@ export default function Step3DefinePackages({ data, updateData }: StepProps) {
                                                 <Button size="icon" variant="outline" className="h-7 w-7 bg-slate-900" onClick={() => updateDeliverable(tier, pkgIndex, deliv.id, currentVal + 1)}>+</Button>
                                             </div>
                                         </div>
-                                    )})}
+                                    )}) : (
+                                      <p className="text-sm text-slate-500 text-center py-4">No relevant platforms for deliverables found for the selected influencers.</p>
+                                    )}
                                     </div>
                                 </div>
                                 <div>
@@ -184,3 +206,5 @@ export default function Step3DefinePackages({ data, updateData }: StepProps) {
     </div>
   );
 }
+
+    
