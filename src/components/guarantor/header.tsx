@@ -1,9 +1,11 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
 import { Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import { Button } from '../ui/button';
 
 type HeaderProps = {
   activeTab: string;
@@ -51,11 +53,11 @@ export default function Header({ activeTab, setActiveTab }: HeaderProps) {
         </div>
 
         <div className="flex items-center gap-4">
-           <div className="hidden md:flex items-center gap-4 text-sm font-medium">
-             <Link href="/dashboard" className="text-slate-400 hover:text-white transition-colors">Client Dashboard</Link>
-             <Link href="/influencer/dashboard" className="text-slate-400 hover:text-white transition-colors">Influencer Dashboard</Link>
+           <div className="hidden md:flex items-center gap-2 text-sm font-medium">
+             <Button variant="ghost" asChild><Link href="/dashboard">Client Login</Link></Button>
+             <Button asChild><Link href="/signup">Sign Up</Link></Button>
            </div>
-           <div className="w-10 h-10 rounded-full bg-gradient-to-r from-slate-700 to-slate-600 border border-white/10 ring-2 ring-black flex items-center justify-center text-xs font-bold text-white shadow-lg cursor-pointer hover:ring-primary/50 transition-all">
+           <div className="w-10 h-10 rounded-full bg-gradient-to-r from-slate-700 to-slate-600 border border-white/10 ring-2 ring-black flex items-center justify-center text-xs font-bold text-white shadow-lg cursor-pointer hover:ring-primary/50 transition-all md:hidden">
               JD
            </div>
         </div>
