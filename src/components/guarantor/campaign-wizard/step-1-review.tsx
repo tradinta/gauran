@@ -5,15 +5,17 @@ import Image from 'next/image';
 import { type Influencer, TIERS } from '@/lib/influencers';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Crown, Users, Star, Mic } from 'lucide-react';
+import { Crown, Users, Star, Mic, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Button } from '@/components/ui/button';
 
-interface Step1TiersProps {
-  influencers: Influencer[];
-}
+type StepProps = {
+  data: { influencers: Influencer[] };
+  updateData: (data: { influencers: Influencer[] }) => void;
+};
 
-const TIER_ORDER = ['CELEB', 'MACRO', 'MICRO', 'NANO'];
+const TIER_ORDER: (keyof typeof TIERS)[] = ['CELEB', 'MACRO', 'MICRO', 'NANO'];
 
 const TIER_ICONS = {
     CELEB: Crown,
@@ -22,7 +24,12 @@ const TIER_ICONS = {
     NANO: Mic
 }
 
-export default function Step1Tiers({ influencers }: Step1TiersProps) {
+export default function Step1ReviewSelection({ data, updateData }: StepProps) {
+  const { influencers } = data;
+
+  const handleRemove = (influencerId: number) => {
+    updateData({ influencers: influencers.filter(inf => inf.id !== influencerId) });
+  };
 
   const groupedInfluencers = useMemo(() => {
     const groups: Partial<Record<keyof typeof TIERS, Influencer[]>> = {};
@@ -35,20 +42,29 @@ export default function Step1Tiers({ influencers }: Step1TiersProps) {
     return groups;
   }, [influencers]);
 
+  if (influencers.length === 0) {
+    return (
+        <div className="text-center">
+            <h2 className="text-2xl font-bold text-white">Your Selection is Empty</h2>
+            <p className="text-slate-400 mt-2">Go back to the marketplace to add influencers to your campaign.</p>
+        </div>
+    );
+  }
+
   return (
     <div className="space-y-8">
       <div className="text-center">
-        <h2 className="text-2xl font-bold text-white">Review Your Selection</h2>
-        <p className="text-slate-400">Here are the influencers you've selected, grouped by their tier.</p>
+        <h2 className="text-3xl font-bold text-white">Review Your Selection</h2>
+        <p className="text-slate-400 mt-2">Here are the {influencers.length} influencers you've chosen, grouped by tier.</p>
       </div>
       
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
         {TIER_ORDER.map(tier => {
-          const tierInfluencers = groupedInfluencers[tier as keyof typeof TIERS];
+          const tierInfluencers = groupedInfluencers[tier];
           if (!tierInfluencers || tierInfluencers.length === 0) return null;
           
-          const tierInfo = TIERS[tier as keyof typeof TIERS];
-          const Icon = TIER_ICONS[tier as keyof typeof TIERS];
+          const tierInfo = TIERS[tier];
+          const Icon = TIER_ICONS[tier];
 
           return (
             <Card key={tier} className="bg-slate-900/40 border-white/10">
@@ -73,6 +89,7 @@ export default function Step1Tiers({ influencers }: Step1TiersProps) {
                         initial={{ opacity: 0, scale: 0.8 }}
                         animate={{ opacity: 1, scale: 1, transition: { delay: index * 0.05 } }}
                         exit={{ opacity: 0, scale: 0.8 }}
+                        className="relative"
                       >
                          <TooltipProvider>
                             <Tooltip>
@@ -87,6 +104,14 @@ export default function Step1Tiers({ influencers }: Step1TiersProps) {
                                 </TooltipContent>
                             </Tooltip>
                         </TooltipProvider>
+                        <Button
+                            size="icon"
+                            variant="destructive"
+                            onClick={() => handleRemove(inf.id)}
+                            className="absolute -top-1 -right-1 w-6 h-6 bg-slate-700 hover:bg-red-500 text-white rounded-full flex items-center justify-center border-2 border-slate-900 z-10"
+                        >
+                            <X size={12} />
+                        </Button>
                       </motion.div>
                     ))}
                   </AnimatePresence>

@@ -28,15 +28,21 @@ export default function Home() {
     );
   };
 
-  const handleLaunchCampaign = () => {
+  const handleLaunchCampaign = (influencers?: Influencer[]) => {
+    const influencersToConfigure = influencers || campaignSelection;
+    if (influencersToConfigure.length === 0 && activeTab !== 'campaigns') {
+      // If we are on campaigns tab and click "Create New", it's ok to have 0.
+      setActiveTab('marketplace');
+      return;
+    }
     setActiveTab('campaigns');
     setIsConfiguringCampaign(true);
   };
 
   const handleExitCampaignConfig = () => {
     setIsConfiguringCampaign(false);
-    // Optionally, reset to marketplace view
-    // setActiveTab('marketplace'); 
+    // Go back to the marketplace after finishing a configuration
+    setActiveTab('marketplace'); 
   }
   
   return (
@@ -59,6 +65,7 @@ export default function Home() {
             selectedInfluencers={campaignSelection}
             isConfiguring={isConfiguringCampaign}
             onExit={handleExitCampaignConfig}
+            onLaunch={handleLaunchCampaign}
           />
         )}
         {activeTab === 'wallet' && <WalletView />}
@@ -82,7 +89,7 @@ export default function Home() {
            <CampaignTray
               selectedInfluencers={campaignSelection}
               onRemove={(id) => setCampaignSelection(prev => prev.filter(i => i.id !== id))}
-              onLaunch={handleLaunchCampaign}
+              onLaunch={() => handleLaunchCampaign()}
            />
         )}
       </AnimatePresence>

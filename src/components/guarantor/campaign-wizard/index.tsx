@@ -1,11 +1,15 @@
 "use client";
 
 import { useState } from 'react';
-import { type Influencer } from '@/lib/influencers';
+import type { Influencer } from '@/lib/influencers';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, ArrowRight, Check, Send } from 'lucide-react';
-import Step1Tiers from './step-1-tiers';
+import Step1ReviewSelection from './step-1-review';
+import Step2CampaignBrief from './step-2-brief';
+import Step3DefinePackages from './step-3-packages';
+import Step4ScheduleAndLogistics from './step-4-schedule';
+import Step5ReviewAndLaunch from './step-5-review';
 
 interface CampaignWizardProps {
   initialInfluencers: Influencer[];
@@ -13,20 +17,41 @@ interface CampaignWizardProps {
 }
 
 const STEPS = [
-  { id: 'review', title: 'Review Selection', component: Step1Tiers },
-  { id: 'configure', title: 'Configure Brief' },
-  { id: 'packages', title: 'Select Packages' },
-  { id: 'schedule', title: 'Schedule & Launch' },
+  { id: 'review', title: 'Review Selection', component: Step1ReviewSelection },
+  { id: 'brief', title: 'Campaign Brief', component: Step2CampaignBrief },
+  { id: 'packages', title: 'Define Packages', component: Step3DefinePackages },
+  { id: 'schedule', title: 'Schedule & Logistics', component: Step4ScheduleAndLogistics },
+  { id: 'launch', title: 'Review & Launch', component: Step5ReviewAndLaunch },
 ];
 
 export default function CampaignWizard({ initialInfluencers, onExit }: CampaignWizardProps) {
   const [step, setStep] = useState(0);
-  const [influencers, setInfluencers] = useState(initialInfluencers);
+  const [campaignData, setCampaignData] = useState({
+    influencers: initialInfluencers,
+    name: '',
+    goal: '',
+    brief: '',
+    assets: [],
+    packages: {},
+    schedule: {},
+    sendProducts: false,
+  });
 
+  const updateCampaignData = (data: Partial<typeof campaignData>) => {
+    setCampaignData(prev => ({ ...prev, ...data }));
+  };
+  
   const CurrentStepComponent = STEPS[step].component;
 
   const handleNext = () => setStep(prev => Math.min(prev + 1, STEPS.length - 1));
   const handleBack = () => setStep(prev => Math.max(prev - 1, 0));
+
+  const isNextDisabled = () => {
+    if (step === 1 && (!campaignData.name || !campaignData.brief)) {
+      return true;
+    }
+    return false;
+  }
 
   return (
     <main className="relative pt-12 pb-24 px-6 max-w-7xl mx-auto z-10 w-full">
@@ -39,7 +64,7 @@ export default function CampaignWizard({ initialInfluencers, onExit }: CampaignW
           Configure Your Campaign
         </h1>
         <p className="text-slate-400 max-w-2xl text-lg font-light">
-          A step-by-step guide to launching your influencer swarm.
+          Follow these steps to configure and launch your influencer swarm.
         </p>
       </div>
 
@@ -73,7 +98,7 @@ export default function CampaignWizard({ initialInfluencers, onExit }: CampaignW
                 exit={{ opacity: 0, x: -50 }}
                 transition={{ duration: 0.3 }}
             >
-                {CurrentStepComponent && <CurrentStepComponent influencers={influencers} />}
+                <CurrentStepComponent data={campaignData} updateData={updateCampaignData} />
             </motion.div>
         </AnimatePresence>
       </div>
@@ -86,7 +111,7 @@ export default function CampaignWizard({ initialInfluencers, onExit }: CampaignW
                 Back
             </Button>
             {step < STEPS.length - 1 ? (
-                 <Button size="lg" onClick={handleNext}>
+                 <Button size="lg" onClick={handleNext} disabled={isNextDisabled()}>
                     Next Step <ArrowRight className="ml-2" />
                  </Button>
             ) : (
