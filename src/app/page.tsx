@@ -16,8 +16,8 @@ export default function Home() {
       <Background />
       <Header activeTab={activeTab} setActiveTab={setActiveTab} />
       
-      <main className="relative pt-32 pb-12 px-6 max-w-7xl mx-auto z-10">
-        <div className="mb-20 text-center relative">
+      <main className="relative pt-32 pb-12 px-6 max-w-7xl mx-auto z-10 flex-grow flex flex-col justify-center">
+        <div className="text-center relative">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest mb-6 animate-in slide-in-from-bottom-4 fade-in duration-700">
             <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
             Live Marketplace
@@ -41,6 +41,17 @@ export default function Home() {
                 Create a Campaign
               </Button>
           </div>
+        </div>
+
+        <div className="relative mt-20 animate-in slide-in-from-bottom-12 fade-in duration-1000 delay-500">
+            <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#020617] to-transparent z-20" />
+            <Image 
+                src="https://images.unsplash.com/photo-1633356122102-3fe601e05bd2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80"
+                alt="Guarantor UI"
+                width={1600}
+                height={900}
+                className="rounded-2xl border-2 border-white/5 shadow-2xl shadow-primary/10"
+            />
         </div>
 
       </main>
