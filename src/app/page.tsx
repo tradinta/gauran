@@ -9,12 +9,11 @@ import Header from '@/components/guarantor/header';
 import Footer from '@/components/guarantor/footer';
 import MarketplaceView from '@/components/guarantor/marketplace-view';
 import CampaignsView from '@/components/guarantor/campaigns-view';
-import WalletView from '@/components/guarantor/wallet-view';
+import PackagesView from '@/components/guarantor/packages-view';
 import InfluencerModal from '@/components/guarantor/influencer-modal';
 import CampaignTray from '@/components/guarantor/campaign-tray';
 import { AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import CampaignWizard from '@/components/guarantor/campaign-wizard';
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState('marketplace');
@@ -59,8 +58,8 @@ export default function Home() {
         );
       case 'campaigns':
         return <CampaignsView onLaunchWizard={() => setIsConfiguringCampaign(true)} isConfiguring={isConfiguringCampaign} onExitWizard={handleExitCampaignConfig} initialInfluencers={campaignSelection} />;
-      case 'wallet':
-        return <WalletView />;
+      case 'packages':
+        return <PackagesView />;
       default:
         return null;
     }

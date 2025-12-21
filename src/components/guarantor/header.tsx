@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -43,7 +42,7 @@ export default function Header({ activeTab, setActiveTab }: HeaderProps) {
 
         {!isDashboard && (
             <div className="hidden md:flex items-center p-1.5 rounded-full bg-slate-900/50 border border-white/5 backdrop-blur-md">
-            {['Marketplace', 'Campaigns', 'Wallet'].map((item) => (
+            {['Marketplace', 'Campaigns', 'Packages'].map((item) => (
                 <button 
                 key={item}
                 onClick={() => setActiveTab(item.toLowerCase())}
