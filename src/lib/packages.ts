@@ -5,7 +5,8 @@ export const PACKAGES = {
     LAUNCH: {
         name: "Launch",
         price: "180,000",
-        description: "Perfect for new product launches and building initial buzz.",
+        description: "Perfect for new product launches and building initial buzz across key digital channels.",
+        bestFor: "New Products & Startups",
         features: [
             { category: 'Influencer Marketing', text: "Curated squad of 2 Micro-Influencers", icon: User },
             { category: 'Influencer Marketing', text: "Co-ordinated posting schedule", icon: User },
@@ -18,7 +19,8 @@ export const PACKAGES = {
     GROWTH: {
         name: "Growth",
         price: "650,000",
-        description: "Scale your reach and drive significant market penetration.",
+        description: "Scale your reach and drive significant market penetration with a multi-channel approach.",
+        bestFor: "Market Expansion",
         features: [
             { category: 'Influencer Marketing', text: "1 Macro-Influencer & 4 Micro-Influencers", icon: User },
             { category: 'Digital Advertising', text: "Managed Meta & Google Ads (KES 200k budget)", icon: Megaphone },
@@ -31,7 +33,8 @@ export const PACKAGES = {
     DOMINATE: {
         name: "Dominate",
         price: "2,500,000",
-        description: "Achieve market leadership with an omnipresent campaign.",
+        description: "Achieve market leadership with an omnipresent campaign that captures mainstream attention.",
+        bestFor: "Total Market Leadership",
         features: [
             { category: 'Influencer Marketing', text: "1 Celebrity Influencer & 3 Macro-Influencers", icon: User },
             { category: 'Digital Advertising', text: "Multi-platform Ads (KES 1M budget)", icon: Megaphone },
@@ -61,3 +64,5 @@ export const CUSTOMIZABLE_ITEMS = [
     { category: 'Creative & Production', name: 'Professional Photoshoot', price: 150000 },
     { category: 'Creative & Production', name: 'High-Fidelity Video Ad (30s)', price: 350000 },
 ];
+
+    

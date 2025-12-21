@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { PACKAGES, PACKAGE_ORDER, CUSTOMIZABLE_ITEMS } from '@/lib/packages';
 import { cn } from '@/lib/utils';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Plus, Minus, ArrowRight, User, Tv, Newspaper, Megaphone, Gauge, ShoppingCart } from 'lucide-react';
+import { Check, Plus, Minus, ArrowRight, User, Tv, Newspaper, Megaphone, Gauge, ShoppingCart, Calendar } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 
 const categoryIcons = {
@@ -45,7 +45,8 @@ const PackageCard = ({
           </div>
         )}
         <CardHeader className="pt-8 text-center">
-          <CardTitle className={cn("text-3xl font-black mb-2 tracking-tight", isFeatured ? "text-primary" : "text-white")}>{pkg.name}</CardTitle>
+          <p className={cn("text-sm font-bold mb-2", isFeatured ? "text-primary" : "text-slate-400")}>{pkg.bestFor}</p>
+          <CardTitle className={cn("text-3xl font-black mb-2 tracking-tight", isFeatured ? "text-white" : "text-white")}>{pkg.name}</CardTitle>
           <CardDescription className="px-4">{pkg.description}</CardDescription>
         </CardHeader>
         <CardContent className="flex-1 space-y-6 pt-0">
@@ -118,7 +119,25 @@ export default function PackagesView() {
         <p className="text-slate-400 max-w-3xl mx-auto text-xl font-light">
           Go beyond influencers. Launch comprehensive, multi-channel campaigns managed by our team of experts for one transparent price.
         </p>
+         <div className="mt-8 flex justify-center items-center gap-4">
+            <Button size="lg">Get Started</Button>
+            <Button size="lg" variant="outline" className="bg-transparent border-slate-700 hover:bg-slate-800 hover:text-white">
+                <Calendar className="mr-2" />
+                Book a Free Consultation
+            </Button>
+        </div>
       </div>
+      
+       <div className="text-center my-24">
+        <h3 className="text-sm font-bold text-slate-500 uppercase tracking-widest">Trusted by Leading Brands</h3>
+        <div className="mt-6 flex justify-center items-center gap-10 grayscale opacity-60">
+            <p className="font-bold text-2xl text-slate-300">Safaricom</p>
+            <p className="font-bold text-2xl text-slate-300">Java House</p>
+            <p className="font-bold text-2xl text-slate-300">KCB</p>
+            <p className="font-bold text-2xl text-slate-300">EABL</p>
+            <p className="font-bold text-2xl text-slate-300">Absa</p>
+        </div>
+       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 items-stretch">
         {PACKAGE_ORDER.map((pkgName, index) => {
@@ -190,7 +209,7 @@ export default function PackagesView() {
                                     <p className="text-slate-500">Add items to see your summary.</p>
                                 </div>
                             ) : (
-                                <div className="space-y-2">
+                                <div className="space-y-2 max-h-64 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-white/10">
                                     {Object.entries(customItems).map(([name, count]) => {
                                         if (count === 0) return null;
                                         const item = CUSTOMIZABLE_ITEMS.find(i => i.name === name);
@@ -222,3 +241,5 @@ export default function PackagesView() {
     </main>
   );
 }
+
+    
