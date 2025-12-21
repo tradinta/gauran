@@ -1,101 +1,51 @@
 
 "use client";
 import { useState } from 'react';
-import type { Influencer } from '@/lib/influencers';
-import { INFLUENCERS } from '@/lib/influencers';
-
 import Background from '@/components/guarantor/background';
 import Header from '@/components/guarantor/header';
 import Footer from '@/components/guarantor/footer';
-import MarketplaceView from '@/components/guarantor/marketplace-view';
-import CampaignsView from '@/components/guarantor/campaigns-view';
-import PackagesView from '@/components/guarantor/packages-view';
-import InfluencerModal from '@/components/guarantor/influencer-modal';
-import CampaignTray from '@/components/guarantor/campaign-tray';
-import { AnimatePresence } from 'framer-motion';
-import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import Image from 'next/image';
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState('marketplace');
-  const [filteredInfluencers, setFilteredInfluencers] = useState<Influencer[]>(INFLUENCERS);
-  const [selectedInfluencer, setSelectedInfluencer] = useState<Influencer | null>(null);
-  const [campaignSelection, setCampaignSelection] = useState<Influencer[]>([]);
-  const [isConfiguringCampaign, setIsConfiguringCampaign] = useState(false);
-  const router = useRouter();
-
-  const handleToggleCampaign = (influencer: Influencer) => {
-    setCampaignSelection(prev =>
-      prev.some(i => i.id === influencer.id)
-        ? prev.filter(i => i.id !== influencer.id)
-        : [...prev, influencer]
-    );
-  };
-
-  const handleLaunchCampaign = () => {
-    setIsConfiguringCampaign(true);
-    // We navigate to the campaigns tab, which will now show the wizard
-    setActiveTab('campaigns');
-  };
-
-  const handleExitCampaignConfig = () => {
-    setIsConfiguringCampaign(false);
-    setCampaignSelection([]);
-    // Go back to the marketplace after finishing a configuration
-    setActiveTab('marketplace'); 
-  }
-
-  const renderContent = () => {
-    switch(activeTab) {
-      case 'marketplace':
-        return (
-          <MarketplaceView
-            influencers={filteredInfluencers}
-            setFilteredInfluencers={setFilteredInfluencers}
-            onInfluencerClick={setSelectedInfluencer}
-            onToggleCampaign={handleToggleCampaign}
-            campaignSelection={campaignSelection}
-          />
-        );
-      case 'campaigns':
-        return <CampaignsView onLaunchWizard={() => setIsConfiguringCampaign(true)} isConfiguring={isConfiguringCampaign} onExitWizard={handleExitCampaignConfig} initialInfluencers={campaignSelection} />;
-      case 'packages':
-        return <PackagesView />;
-      default:
-        return null;
-    }
-  }
   
   return (
     <div className="flex flex-col min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-primary/30 selection:text-primary-foreground">
       <Background />
       <Header activeTab={activeTab} setActiveTab={setActiveTab} />
       
-      <div className="flex-grow">
-        {renderContent()}
-      </div>
+      <main className="relative pt-32 pb-12 px-6 max-w-7xl mx-auto z-10">
+        <div className="mb-20 text-center relative">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest mb-6 animate-in slide-in-from-bottom-4 fade-in duration-700">
+            <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+            Live Marketplace
+          </div>
+          
+          <h1 className="text-5xl md:text-7xl font-black text-white mb-6 tracking-tight leading-tight animate-in slide-in-from-bottom-8 fade-in duration-1000 delay-100">
+            Deploy your <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 animate-gradient-x">Influence Swarm</span>
+          </h1>
+          
+          <p className="text-slate-400 max-w-2xl mx-auto text-xl font-light mb-10 animate-in slide-in-from-bottom-8 fade-in duration-1000 delay-200">
+            Coordinate verified creators at scale. No DMs. No guesswork. Just outcomes.
+            <span className="block mt-2 text-slate-500 text-sm">Powered by data, protected by escrow.</span>
+          </p>
+
+          <div className="flex justify-center gap-4 animate-in slide-in-from-bottom-8 fade-in duration-1000 delay-300">
+              <Button size="lg" asChild>
+                <Link href="/marketplace">Explore Marketplace</Link>
+              </Button>
+              <Button size="lg" variant="outline" className="bg-transparent border-slate-700 hover:bg-slate-800 hover:text-white">
+                Create a Campaign
+              </Button>
+          </div>
+        </div>
+
+      </main>
 
       <Footer />
-
-      <AnimatePresence>
-        {selectedInfluencer && (
-          <InfluencerModal 
-            influencer={selectedInfluencer} 
-            onClose={() => setSelectedInfluencer(null)}
-            onToggleCampaign={handleToggleCampaign}
-            isSelected={campaignSelection.some(i => i.id === selectedInfluencer.id)}
-          />
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {campaignSelection.length > 0 && !isConfiguringCampaign && activeTab === 'marketplace' && (
-           <CampaignTray
-              selectedInfluencers={campaignSelection}
-              onRemove={(id) => setCampaignSelection(prev => prev.filter(i => i.id !== id))}
-              onLaunch={handleLaunchCampaign}
-           />
-        )}
-      </AnimatePresence>
     </div>
   );
 }

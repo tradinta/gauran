@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -12,6 +13,12 @@ type HeaderProps = {
   setActiveTab: (tab: string) => void;
 };
 
+const NAV_ITEMS = [
+    { id: 'marketplace', label: 'Marketplace', href: '/marketplace' },
+    { id: 'campaigns', label: 'Campaigns', href: '/campaigns' },
+    { id: 'packages', label: 'Packages', href: '/packages' },
+]
+
 export default function Header({ activeTab, setActiveTab }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
@@ -23,6 +30,8 @@ export default function Header({ activeTab, setActiveTab }: HeaderProps) {
   }, []);
 
   const isDashboard = pathname.includes('/dashboard');
+
+  const currentTab = NAV_ITEMS.find(item => pathname.startsWith(item.href))?.id || 'marketplace';
 
   return (
     <header className={cn(
@@ -42,17 +51,13 @@ export default function Header({ activeTab, setActiveTab }: HeaderProps) {
 
         {!isDashboard && (
             <div className="hidden md:flex items-center p-1.5 rounded-full bg-slate-900/50 border border-white/5 backdrop-blur-md">
-            {['Marketplace', 'Campaigns', 'Packages'].map((item) => (
-                <button 
-                key={item}
-                onClick={() => setActiveTab(item.toLowerCase())}
-                className={cn(
+            {NAV_ITEMS.map((item) => (
+                <Button asChild key={item.id} variant="ghost" className={cn(
                     'px-6 py-2 rounded-full text-sm font-medium transition-all duration-300',
-                    activeTab === item.toLowerCase() ? 'bg-white/10 text-white shadow-sm' : 'text-slate-400 hover:text-white'
-                )}
-                >
-                {item}
-                </button>
+                     currentTab === item.id ? 'bg-white/10 text-white shadow-sm hover:bg-white/10 hover:text-white' : 'text-slate-400 hover:text-white'
+                )}>
+                    <Link href={item.href}>{item.label}</Link>
+                </Button>
             ))}
             </div>
         )}
